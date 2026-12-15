@@ -21,6 +21,7 @@ import {
   createIAMPolicyOperations,
   type IAMPolicyOperations,
   type InstallationIAMConfiguration,
+  type ResolveScimGroups,
 } from "./iam-policy-operations.ts";
 import {
   createRepositoryPolicyOperations,
@@ -192,6 +193,7 @@ export interface ControllerOptions extends CredentialDeliveryPolicy {
   readonly sandboxNetworkPolicyCeiling?: readonly SandboxNetworkGrant[];
   /** Installation configuration `iam`; `applyIAMConfiguration` writes it to IAM policy. */
   readonly iamConfiguration?: InstallationIAMConfiguration;
+  readonly resolveScimGroups?: ResolveScimGroups;
   readonly authorize?: ControllerAuthorizationOverride;
   readonly now?: () => Date;
   readonly createId?: (kind: ResourceKind) => string;
@@ -379,7 +381,10 @@ function initializeInstallationDrivers(
 
 function createStateAndAuthority(
   installation: Readonly<Installation>,
-  options: Pick<ControllerOptions, "now" | "createId" | "state" | "iamConfiguration">,
+  options: Pick<
+    ControllerOptions,
+    "now" | "createId" | "state" | "iamConfiguration" | "resolveScimGroups"
+  >,
   authorization: ControllerOptions["authorize"],
   publicController: Pick<ControllerDispatch, "selectedDriver">,
 ) {
@@ -404,6 +409,7 @@ function createStateAndAuthority(
   const iamPolicy: IAMPolicyOperations = createIAMPolicyOperations({
     installationId: installation.id,
     configuration: options.iamConfiguration,
+    resolveScimGroups: options.resolveScimGroups,
     authority,
     transactions,
     selectedIAM,
